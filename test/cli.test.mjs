@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const exec = promisify(execFile);
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const cli = path.join(root, 'safeline.mjs');
+const cli = path.join(root, 'open-safeline.mjs');
 
 async function run(args, cwd) {
   try {
@@ -24,14 +24,14 @@ async function run(args, cwd) {
 test('version and help expose only the SafeLine channel', async () => {
   let r = await run(['version'], root);
   assert.equal(r.code, 0);
-  assert.equal(JSON.parse(r.stdout).version, '0.1.0');
+  assert.equal(JSON.parse(r.stdout).version, '0.2.0');
   r = await run(['help'], root);
   assert.equal(r.code, 0);
   assert.doesNotMatch(r.stdout, /Cloudflare|\bkb\b|mutate|\bwaf\b/i);
 });
 
 test('missing scope fails closed', async () => {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'safeline-fetch-scope-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'open-safeline-scope-'));
   try {
     const r = await run(['--url', 'http://127.0.0.1:9/'], work);
     assert.equal(r.code, 2);
@@ -44,7 +44,7 @@ test('missing scope fails closed', async () => {
 });
 
 test('scoped local request returns structured passed result', async (t) => {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'safeline-fetch-run-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'open-safeline-run-'));
   const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end('<html><body>ok</body></html>');
@@ -60,8 +60,8 @@ test('scoped local request returns structured passed result', async (t) => {
   if (listenError) throw listenError;
   const port = server.address().port;
   try {
-    fs.mkdirSync(path.join(work, '.safeline'), { recursive: true });
-    fs.writeFileSync(path.join(work, '.safeline', 'scope.txt'), '127.0.0.1\n');
+    fs.mkdirSync(path.join(work, '.open-safeline'), { recursive: true });
+    fs.writeFileSync(path.join(work, '.open-safeline', 'scope.txt'), '127.0.0.1\n');
     const r = await run(['--url', `http://127.0.0.1:${port}/`, '--pretty'], work);
     assert.equal(r.code, 0, r.stdout + r.stderr);
     const out = JSON.parse(r.stdout);

@@ -1,5 +1,5 @@
-# SafeLine runtime data and credentials
-.safeline/
+# Open SafeLine runtime data and credentials
+.open-safeline/
 
 # local files
 .DS_Store

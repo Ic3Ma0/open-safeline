@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 演示 agent 调用 safeline-fetch：读取 JSON stdout，用退出码判断流程是否完成。
+// 演示 agent 调用 open-safeline：读取 JSON stdout，用退出码判断流程是否完成。
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const run = promisify(execFile);
-const cli = fileURLToPath(new URL('../bin/safeline-fetch', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/open-safeline', import.meta.url));
 
 async function call(args) {
   try {

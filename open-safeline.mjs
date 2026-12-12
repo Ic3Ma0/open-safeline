@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// safeline-fetch — 只处理 SafeLine（雷池）468 挑战与 HTML 动态加密的独立 CLI。
+// open-safeline — 只处理 SafeLine（雷池）468 挑战与 HTML 动态加密的独立 CLI。
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -7,7 +7,7 @@ import {
 } from './lib/request.mjs';
 import { runSafeLine } from './lib/safeline.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const NL = String.fromCharCode(10);
 const BOOL = new Set([
   'pretty', 'verbose', 'help', 'version', 'no-body', 'no-decrypt',
@@ -61,11 +61,11 @@ function emit(obj, opts) {
 }
 
 function log(opts, message) {
-  if (opts && opts.verbose) process.stderr.write('[safeline-fetch] ' + message + NL);
+  if (opts && opts.verbose) process.stderr.write('[open-safeline] ' + message + NL);
 }
 
 function scopePath(opts) {
-  return String(opts.scope || path.join('.safeline', 'scope.txt'));
+  return String(opts.scope || path.join('.open-safeline', 'scope.txt'));
 }
 
 function readScopeRules(opts) {
@@ -97,14 +97,14 @@ function checkScope(url, opts) {
 
 function help() {
   return [
-    'safeline-fetch ' + VERSION + ' — SafeLine（雷池）挑战通道',
+    'open-safeline ' + VERSION + ' — SafeLine（雷池）挑战通道',
     '',
     '用法:',
-    '  safeline-fetch --url <url> [选项]',
-    '  safeline-fetch run --url <url> [选项]',
-    '  safeline-fetch run --request <raw文件> [选项]',
-    '  safeline-fetch help',
-    '  safeline-fetch version',
+    '  open-safeline --url <url> [选项]',
+    '  open-safeline run --url <url> [选项]',
+    '  open-safeline run --request <raw文件> [选项]',
+    '  open-safeline help',
+    '  open-safeline version',
     '',
     '请求选项:',
     '  --url <url>            目标 URL，也支持唯一的位置参数',
@@ -129,7 +129,7 @@ function help() {
     '  --insecure             关闭 TLS 校验，仅限明确授权的本地实验',
     '',
     '安全范围:',
-    '  --scope <file>         scope 列表，默认 .safeline/scope.txt；缺失时拒绝请求',
+    '  --scope <file>         scope 列表，默认 .open-safeline/scope.txt；缺失时拒绝请求',
     '  --no-scope             显式跳过 scope 检查，仅限已授权隔离实验',
     '',
     '输出选项:',
@@ -207,7 +207,7 @@ async function run(pos, opts) {
 
   if (opts.insecure) {
     process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-    process.stderr.write('[safeline-fetch] 警告：已关闭 TLS 证书校验，仅限授权目标' + NL);
+    process.stderr.write('[open-safeline] 警告：已关闭 TLS 证书校验，仅限授权目标' + NL);
   }
 
   log(opts, 'target=' + target);
@@ -234,7 +234,7 @@ async function run(pos, opts) {
     jarOut: opts['jar-out'] ? String(opts['jar-out']) : null,
     wasmCache: {},
   });
-  emit(Object.assign({ tool: 'safeline-fetch', version: VERSION }, result), opts);
+  emit(Object.assign({ tool: 'open-safeline', version: VERSION }, result), opts);
   return result.ok ? 0 : 1;
 }
 
@@ -243,7 +243,7 @@ async function main() {
   const opts = parsed.opts;
   let pos = parsed.pos;
   if (opts.version || pos[0] === 'version') {
-    emit({ tool: 'safeline-fetch', version: VERSION }, opts);
+    emit({ tool: 'open-safeline', version: VERSION }, opts);
     return 0;
   }
   if (opts.help || pos[0] === 'help' || pos[0] === '-h') {
@@ -257,13 +257,13 @@ async function main() {
 main().then((code) => process.exit(code)).catch((e) => {
   const exitCode = e && e.exitCode ? e.exitCode : 1;
   emit({
-    tool: 'safeline-fetch',
+    tool: 'open-safeline',
     version: VERSION,
     result: 'error',
     ok: false,
     error: String((e && e.message) || e),
     next_steps: exitCode === 2
-      ? ['检查参数；没有 scope 时先创建 .safeline/scope.txt']
+      ? ['检查参数；没有 scope 时先创建 .open-safeline/scope.txt']
       : ['检查目标可达性；加 --verbose 查看过程日志'],
   }, { pretty: process.argv.includes('--pretty') });
   process.exit(exitCode);

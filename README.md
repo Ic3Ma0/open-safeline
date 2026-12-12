@@ -1,98 +1,147 @@
-# safeline-fetch
+<div align="center">
 
-`safeline-fetch` 是 SafeLine（雷池）专用通道，从 `cffetch 0.6.1` 独立拆分而来。它不启动浏览器，不需要 Chrome，也不包含 Cloudflare 浏览器逻辑、WAF Payload 知识库、载荷变异或自动差分验证。
+<img src="./assets/banner.svg" width="100%" alt="Open SafeLine banner">
 
-当前功能：
+<h1>Open SafeLine</h1>
 
-- 识别 HTTP `468` 和 `SafeLineChallenge(...)`
-- 从页面读取挑战配置
-- 请求 issue、执行 `calc.wasm`、完成 verify
-- 携带 Cookie/JWT 重发业务请求
-- 解密 SafeLine 的 HTML 动态加密响应
+**SafeLine challenges, without the browser.**
 
-## 环境
+[English](README.md) · [简体中文](README.zh-CN.md)
 
-- Node.js >= 22
-- 无 npm 第三方依赖
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Tests](https://img.shields.io/badge/tests-7%20passing-brightgreen)
+![Browser](https://img.shields.io/badge/browser-not%20required-2dd4bf)
+![Scope](https://img.shields.io/badge/scope-fail--closed-blue)
 
-项目已经设置 `private: true`，不会被 `npm publish` 发布。
+</div>
 
-## 快速开始
+> **Authorized targets only.** Open SafeLine performs live HTTP and challenge processing. Keep the repository private unless the distribution and legal boundaries have been reviewed.
 
-```sh
-mkdir -p .safeline
-cp examples/scope.txt .safeline/scope.txt
-# 编辑 .safeline/scope.txt，只保留已获授权的域名
+## What it does
 
-./bin/safeline-fetch --url https://target.example/ --pretty
+Open SafeLine is a focused, browser-free command-line tool for SafeLine (雷池) challenge responses.
+
+- Detects HTTP `468` and `SafeLineChallenge(...)` pages
+- Reads challenge configuration from inline or same-origin scripts
+- Requests an issue, evaluates `calc.wasm`, and submits verification
+- Stores the resulting JWT in a cookie jar and repeats the business request
+- Detects and decrypts SafeLine HTML encrypted with AES-GCM
+- Returns one structured JSON object suitable for agents and automation
+
+## Workflow
+
+```mermaid
+flowchart LR
+  A[Target request] --> B[Scope check]
+  B --> C[Detect 468 or encrypted HTML]
+  C --> D[Parse challenge config]
+  D --> E[Issue + calc.wasm + verify]
+  E --> F[JWT cookie]
+  F --> G[Repeat request]
+  G --> H[Optional AES-GCM decrypt]
+  H --> I[JSON result]
 ```
 
-scope 文件缺失或为空时，CLI 默认拒绝请求。`--no-scope` 只适用于明确隔离且已获授权的本地实验。
+## Quick start
 
-## 常用调用
+```bash
+git clone https://github.com/Ic3Ma0/open-safeline.git
+cd open-safeline
 
-```sh
+mkdir -p .open-safeline
+cp examples/scope.txt .open-safeline/scope.txt
+# Add only authorized domains.
+
+./bin/open-safeline --url https://target.example/ --pretty
+```
+
+## Usage
+
+```bash
 # GET
-./bin/safeline-fetch --url https://target.example/ --pretty
+./bin/open-safeline --url https://target.example/ --pretty
 
-# POST
-./bin/safeline-fetch \
+# JSON POST
+./bin/open-safeline \
   --url https://target.example/api \
   --method POST \
-  --header 'Content-Type: application/json' \
+  --header 'content-type: application/json' \
   --body '{"ok":true}' \
   --pretty
 
-# 重放原始 HTTP 请求
-./bin/safeline-fetch --request request.txt --scheme https --pretty
+# Replay a raw request
+./bin/open-safeline --request request.txt --scheme https --pretty
 
-# 另外保存解密后的正文、原始正文和 Cookie/JWT
-./bin/safeline-fetch \
+# Store decrypted, raw, and credential files separately
+./bin/open-safeline \
   --url https://target.example/ \
-  --out .safeline/body.html \
-  --raw-out .safeline/raw.html \
-  --jar-out .safeline/cookies.json
+  --out .open-safeline/body.html \
+  --raw-out .open-safeline/raw.html \
+  --jar-out .open-safeline/cookies.json
 ```
 
-## 命令
+## Output
+
+```json
+{
+  "tool": "open-safeline",
+  "result": "passed",
+  "ok": true,
+  "status": 200,
+  "safeline": {
+    "detected": true,
+    "solved": true,
+    "page_level": 2,
+    "request_level": 1
+  },
+  "decrypted": {
+    "applied": true,
+    "algo": "aes-256-gcm"
+  }
+}
+```
+
+JWTs and cookie values are not printed in metadata. `--jar-out` creates a real credential file with mode `0600`.
+
+## Project layout
 
 ```text
-safeline-fetch --url <url> [选项]
-safeline-fetch run --url <url> [选项]
-safeline-fetch run --request <raw文件> [选项]
-safeline-fetch help
-safeline-fetch version
+open-safeline/
+├── bin/open-safeline     executable entry point
+├── open-safeline.mjs     CLI, scope policy and output
+├── lib/
+│   ├── safeline.mjs      detection, WASM verify, cookie jar and decryption
+│   └── request.mjs       URL and raw HTTP parsing
+├── examples/
+├── test/
+└── SECURITY.md
 ```
 
-一次只接受一个目标。完整参数运行 `./bin/safeline-fetch help`。
+## Why no browser?
 
-## 输出
+SafeLine's supported calculation challenge can be processed with HTTP requests and a local WebAssembly module. Avoiding Chrome and Selenium makes the tool easier to run in CI, servers and agent sandboxes.
 
-stdout 输出单个 JSON。主要字段：
+## Security model
 
-- `result`: `passed` / `safeline_challenged` / `blocked` / `throttled` / `origin_error` / `error`
-- `status`、`final_url`、`body_len`、`raw_body_len`
-- `safeline`: 检测标记、客户端 ID、页面等级、请求等级、策略、Cookie 元信息
-- `decrypted`: 是否应用 HTML 解密、算法和长度
-- `notes`、`duration_ms`
-- 可选的 `body` 或写文件路径
+- `.open-safeline/` is ignored by Git.
+- Scope defaults to `.open-safeline/scope.txt` and fails closed.
+- One invocation accepts one target.
+- TLS verification is enabled by default.
+- Credential outputs are created with mode `0600`.
 
-JWT 和 Cookie 值不会写进 JSON 元信息。`--jar-out` 会产生真实凭据文件，权限为 `0600`。
+Read [SECURITY.md](./SECURITY.md) before using the project with real systems.
 
-## 目录
+## Development
 
-```text
-bin/safeline-fetch       命令入口
-safeline.mjs             参数解析、scope、输出
-lib/safeline.mjs         检测、Cookie jar、挑战求解、HTML 解密与高层流程
-lib/request.mjs          URL 与原始 HTTP 请求解析
-test/                    Node.js 内置测试
-examples/                scope 与 agent 调用示例
+```bash
+npm test
+node --check open-safeline.mjs
+./bin/open-safeline version
 ```
 
-## 安全边界
+<div align="center">
 
-- 只在用户拥有或已获得明确授权的目标上使用。
-- `.safeline/` 默认被 Git 忽略。
-- 不提交 Cookie、JWT、原始请求、响应正文或浏览器数据。
-- 不要把该仓库发布为公共 GitHub 仓库。
+**A small, focused channel for SafeLine-aware automation.**
+
+</div>

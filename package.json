@@ -1,11 +1,10 @@
 {
-  "name": "safeline-fetch",
-  "version": "0.1.0",
-  "description": "SafeLine（雷池）468 挑战与 HTML 动态加密的独立无浏览器通道",
+  "name": "open-safeline",
+  "version": "0.2.0",
+  "description": "Open SafeLine — standalone SafeLine challenge and encrypted HTML fetch CLI",
   "type": "module",
   "bin": {
-    "safeline-fetch": "./bin/safeline-fetch",
-    "safeline": "./bin/safeline-fetch"
+    "open-safeline": "./bin/open-safeline"
   },
   "engines": {
     "node": ">=22"
