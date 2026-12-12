@@ -1,0 +1,17 @@
+{
+  "name": "safeline-fetch",
+  "version": "0.1.0",
+  "description": "SafeLine（雷池）468 挑战与 HTML 动态加密的独立无浏览器通道",
+  "type": "module",
+  "bin": {
+    "safeline-fetch": "./bin/safeline-fetch",
+    "safeline": "./bin/safeline-fetch"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

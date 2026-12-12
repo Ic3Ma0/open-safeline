@@ -1,0 +1,15 @@
+# SafeLine runtime data and credentials
+.safeline/
+
+# local files
+.DS_Store
+*.log
+
+# dependencies and coverage
+node_modules/
+coverage/
+
+# secrets
+.env
+.env.*
+!.env.example
