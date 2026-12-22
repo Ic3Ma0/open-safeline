@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./assets/banner.svg" width="100%" alt="Open SafeLine 项目横幅">
+<img src="./assets/banner.svg" width="100%" alt="open-safeline 项目横幅">
 
-<h1>Open SafeLine</h1>
+<h1>open-safeline</h1>
 
 **无需浏览器，处理 SafeLine 挑战。**
 
@@ -10,17 +10,17 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![依赖](https://img.shields.io/badge/dependencies-0-brightgreen)
-![测试](https://img.shields.io/badge/tests-7%20passing-brightgreen)
+![测试](https://img.shields.io/badge/tests-9%20passing-brightgreen)
 ![浏览器](https://img.shields.io/badge/browser-not%20required-2dd4bf)
 ![范围](https://img.shields.io/badge/scope-fail--closed-blue)
 
 </div>
 
-> **只访问已授权目标。** Open SafeLine 会发送真实网络请求并处理挑战。发布、分发或对外提供服务前，应确认使用范围和合规边界。
+> **只访问已授权目标。** open-safeline 会发送真实网络请求并处理挑战。发布、分发或对外提供服务前，应确认使用范围和合规边界。
 
 ## 功能
 
-Open SafeLine 是一个专注于 SafeLine（雷池）的轻量 CLI，不启动浏览器。
+open-safeline 是一个专注于 SafeLine（雷池）的轻量 CLI，不启动浏览器。
 
 - 识别 HTTP `468` 和 `SafeLineChallenge(...)`
 - 从内联或同源脚本读取挑战配置
@@ -71,7 +71,7 @@ cp examples/scope.txt .open-safeline/scope.txt
   --pretty
 
 # 重放原始 HTTP 请求
-./bin/open-safeline --request request.txt --scheme https --pretty
+./bin/open-safeline --request request.txt --pretty
 
 # 分别保存解密正文、原始正文和凭据
 ./bin/open-safeline \
@@ -80,6 +80,20 @@ cp examples/scope.txt .open-safeline/scope.txt
   --raw-out .open-safeline/raw.html \
   --jar-out .open-safeline/cookies.json
 ```
+
+## Agent skill
+
+给 agent 用：一次性安装 CLI 软链与 skill：
+
+```bash
+sh scripts/install-agent-skill.sh
+```
+
+- **入口 skill**：`skills/open-safeline/SKILL.md`，软链到 `~/.agents/skills/open-safeline`（同时挂到 `~/.claude/skills`、`~/.codex/skills`）；它让 agent 先运行 `open-safeline --help`，按需触发规则调用，并用 `--no-body` 做只输出元信息的 Agent 调用。
+- **完整说明书**：`SKILL-GUIDE.md` 说明触发条件、结果状态、退出码与安全边界；`open-safeline --help` 列出全部参数与默认值。
+- **参考文档**：`skills/open-safeline/references/install.md`、`security.md`、`challenge.md`。
+- **项目记忆**：`CLAUDE.md`（Claude Code）与 `AGENTS.md`（最短契约）指向同一套规则。
+- **按需触发**：只有访问中**实际遇到 SafeLine 挑战或加密 HTML**（HTTP `468`、`SafeLineChallenge(...)`、`raw_key`/`encrypted`/`iv` 标记）才调用，不会对每个网站都触发；普通网站/API 和非 SafeLine 防护（如 Cloudflare）不要调用；触发条件见 `skills/open-safeline/SKILL.md`。
 
 ## 输出
 
@@ -113,8 +127,12 @@ open-safeline/
 ├── lib/
 │   ├── safeline.mjs     检测、WASM 验证、Cookie jar 与解密
 │   └── request.mjs      URL 与原始 HTTP 请求解析
+├── skills/open-safeline/  agent 入口 skill + references（install/security/challenge）
+├── scripts/                 install-agent-skill.sh（CLI 软链 + skill 软链）
 ├── examples/
 ├── test/
+├── CLAUDE.md / AGENTS.md
+├── SKILL-GUIDE.md
 └── SECURITY.md
 ```
 
@@ -137,7 +155,7 @@ SafeLine 支持的计算挑战可以通过 HTTP 请求和本地 WebAssembly 完�
 ```bash
 npm test
 node --check open-safeline.mjs
-./bin/open-safeline version
+./bin/open-safeline --version
 ```
 
 <div align="center">
@@ -145,3 +163,9 @@ node --check open-safeline.mjs
 **面向 SafeLine 自动化的轻量专用通道。**
 
 </div>
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Miles Li (Ic3Ma0)。本项目与 SafeLine 及其厂商无关联，也未获其认可；名称仅指工具所交互的挑战格式。
+
+欢迎按 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) 参与贡献。

@@ -1,6 +1,6 @@
-# Open SafeLine
+# open-safeline
 
-Open SafeLine was independently extracted from an earlier internal challenge-tool prototype on 2026-12-12, then renamed and reduced to the SafeLine transport.
+open-safeline was independently extracted from an earlier internal challenge-tool prototype on 2026-12-12, then renamed and reduced to the SafeLine transport.
 
 The repository contains only the browser-free SafeLine channel and the HTTP parsing utilities it needs. Cloudflare browser control, WAF payload knowledge bases, mutation engines, differential experiments, runtime credentials, evidence, and browser profiles are excluded.
 

@@ -3,16 +3,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  buildUrl, normalizeUrl, parseHeaderLine, parseRawRequest, parseCookieHeader,
+  buildUrl, normalizeUrl, parseHeaderLine, parseRawRequest, cookiePairsFromHeader,
 } from './lib/request.mjs';
 import { runSafeLine } from './lib/safeline.mjs';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const NL = String.fromCharCode(10);
 const BOOL = new Set([
   'pretty', 'verbose', 'help', 'version', 'no-body', 'no-decrypt',
   'insecure', 'local', 'remote', 'no-scope',
 ]);
+const REMOVED_OPTIONS = {
+  scheme: '--scheme 已移除：请在 --url 中写明 http:// 或 https://；原始请求可用绝对请求行（无 scheme 时 Host :80 默认 http，其余 https）',
+  cookie: '--cookie 已移除：请改用 --header "Cookie: ..."',
+  ua: '--ua 已移除：请改用 --header "User-Agent: ..."',
+  'inline-max': '--inline-max 已移除：stdout 内联上限固定 65536 字符，完整正文请用 --out <file>',
+};
+const REMOVED_COMMANDS = {
+  run: 'run 子命令已移除：直接传 --url <url> 或 --request <file>',
+  help: 'help 子命令已移除：请改用 --help',
+  version: 'version 子命令已移除：请改用 --version',
+};
 
 function parseArgs(argv) {
   const pos = [];
@@ -101,19 +112,15 @@ function help() {
     '',
     '用法:',
     '  open-safeline --url <url> [选项]',
-    '  open-safeline run --url <url> [选项]',
-    '  open-safeline run --request <raw文件> [选项]',
-    '  open-safeline help',
-    '  open-safeline version',
+    '  open-safeline --request <raw文件> [选项]',
+    '  open-safeline --help',
+    '  open-safeline --version',
     '',
     '请求选项:',
-    '  --url <url>            目标 URL，也支持唯一的位置参数',
-    '  --request <file>       原始 HTTP 请求（需含请求行与 Host）',
-    '  --scheme http|https    补全无 scheme 的 URL',
+    '  --url <url>            目标 URL，也支持唯一的位置参数（无 scheme 默认 https）',
+    '  --request <file>       原始 HTTP 请求（需含请求行与 Host；无 scheme 时 Host :80 默认 http）',
     '  --method <m>           最终请求方法，默认 GET',
-    '  --header "K: V"        追加请求头，可重复',
-    '  --cookie "a=b; c=d"    预先写入 Cookie',
-    '  --ua <string>          自定义 UA',
+    '  --header "K: V"        追加请求头，可重复（Cookie / User-Agent 也用它）',
     '  --body <text>          最终请求体',
     '  --body-file <file>     最终请求体文件',
     '',
@@ -145,10 +152,12 @@ function help() {
 }
 
 async function run(pos, opts) {
+  for (const key of Object.keys(REMOVED_OPTIONS)) {
+    if (opts[key] !== undefined) throw usageError(REMOVED_OPTIONS[key]);
+  }
   if (opts.urls !== undefined) throw usageError('一次只处理一个目标，不支持 --urls');
   if (opts.local && opts.remote) throw usageError('--local 与 --remote 只能选一个');
 
-  const scheme = opts.scheme ? String(opts.scheme) : null;
   let target = null;
   let rawReq = null;
   if (opts.request !== undefined && opts.request !== true) {
@@ -159,7 +168,7 @@ async function run(pos, opts) {
     try { rawReq = parseRawRequest(text); } catch (e) {
       throw usageError('解析原始请求失败: ' + e.message);
     }
-    target = buildUrl(rawReq.target, rawReq.host, scheme);
+    target = buildUrl(rawReq.target, rawReq.host);
   }
 
   const targets = [];
@@ -169,7 +178,7 @@ async function run(pos, opts) {
   if (!rawReq) {
     if (targets.length > 1) throw usageError('一次只处理一个目标');
     if (!targets.length) throw usageError('需要 --url <url> 或 --request <file>');
-    try { target = normalizeUrl(targets[0], scheme); } catch (e) {
+    try { target = normalizeUrl(targets[0]); } catch (e) {
       throw usageError('目标 URL 无效: ' + targets[0]);
     }
   }
@@ -177,7 +186,12 @@ async function run(pos, opts) {
   const headers = rawReq
     ? rawReq.headers.map((h) => ({ name: h.name, value: h.value }))
     : (opts.header || []).map(parseHeaderLine);
-  const cookiePairs = opts.cookie ? parseCookieHeader(String(opts.cookie)) : [];
+  const cookiePairs = cookiePairsFromHeader(headers);
+  const requestHeaders = headers.filter((h) => String(h.name).toLowerCase() !== 'cookie');
+  let ua = null;
+  for (const h of headers) {
+    if (String(h.name).toLowerCase() === 'user-agent' && h.value) ua = String(h.value);
+  }
 
   let body = null;
   if (rawReq) {
@@ -212,11 +226,11 @@ async function run(pos, opts) {
 
   log(opts, 'target=' + target);
   const result = await runSafeLine(target, {
-    headers,
+    headers: requestHeaders,
     cookiePairs,
     method,
     body,
-    ua: opts.ua ? String(opts.ua) : null,
+    ua,
     local: opts.local ? true : (opts.remote ? false : undefined),
     level: opts.level !== undefined && opts.level !== true ? Number(opts.level) : undefined,
     challengeBase: opts['challenge-base'] !== undefined && opts['challenge-base'] !== true
@@ -228,7 +242,6 @@ async function run(pos, opts) {
     decrypt: !opts['no-decrypt'],
     verbose: opts.verbose ? (message) => log(opts, message) : null,
     showBody: !opts['no-body'],
-    inlineMax: Number(opts['inline-max'] || 65536),
     writeBody: opts.out ? String(opts.out) : null,
     writeRaw: opts['raw-out'] ? String(opts['raw-out']) : null,
     jarOut: opts['jar-out'] ? String(opts['jar-out']) : null,
@@ -242,15 +255,15 @@ async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   const opts = parsed.opts;
   let pos = parsed.pos;
-  if (opts.version || pos[0] === 'version') {
+  if (opts.version) {
     emit({ tool: 'open-safeline', version: VERSION }, opts);
     return 0;
   }
-  if (opts.help || pos[0] === 'help' || pos[0] === '-h') {
+  if (opts.help) {
     process.stdout.write(help() + NL);
     return 0;
   }
-  if (pos[0] === 'run') pos = pos.slice(1);
+  if (pos[0] && REMOVED_COMMANDS[pos[0]]) throw usageError(REMOVED_COMMANDS[pos[0]]);
   return await run(pos, opts);
 }
 

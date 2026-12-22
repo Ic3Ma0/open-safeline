@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./assets/banner.svg" width="100%" alt="Open SafeLine banner">
+<img src="./assets/banner.svg" width="100%" alt="open-safeline banner">
 
-<h1>Open SafeLine</h1>
+<h1>open-safeline</h1>
 
 **SafeLine challenges, without the browser.**
 
@@ -10,17 +10,17 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-7%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-9%20passing-brightgreen)
 ![Browser](https://img.shields.io/badge/browser-not%20required-2dd4bf)
 ![Scope](https://img.shields.io/badge/scope-fail--closed-blue)
 
 </div>
 
-> **Authorized targets only.** Open SafeLine performs live HTTP and challenge processing. Keep the repository private unless the distribution and legal boundaries have been reviewed.
+> **Authorized targets only.** open-safeline performs live HTTP and challenge processing. Keep the repository private unless the distribution and legal boundaries have been reviewed.
 
 ## What it does
 
-Open SafeLine is a focused, browser-free command-line tool for SafeLine (雷池) challenge responses.
+open-safeline is a focused, browser-free command-line tool for SafeLine (雷池) challenge responses.
 
 - Detects HTTP `468` and `SafeLineChallenge(...)` pages
 - Reads challenge configuration from inline or same-origin scripts
@@ -71,7 +71,7 @@ cp examples/scope.txt .open-safeline/scope.txt
   --pretty
 
 # Replay a raw request
-./bin/open-safeline --request request.txt --scheme https --pretty
+./bin/open-safeline --request request.txt --pretty
 
 # Store decrypted, raw, and credential files separately
 ./bin/open-safeline \
@@ -80,6 +80,20 @@ cp examples/scope.txt .open-safeline/scope.txt
   --raw-out .open-safeline/raw.html \
   --jar-out .open-safeline/cookies.json
 ```
+
+## Agent skill
+
+For agents, install the CLI shim and skill once:
+
+```bash
+sh scripts/install-agent-skill.sh
+```
+
+- **Entry skill**: `skills/open-safeline/SKILL.md` — linked into `~/.agents/skills/open-safeline` (also `~/.claude/skills` and `~/.codex/skills`). It tells the agent to run `open-safeline --help`, follow the on-demand trigger rules, and use `--no-body` for metadata-only agent calls.
+- **Full manual**: `SKILL-GUIDE.md` covers trigger conditions, result states, exit codes and security; `open-safeline --help` lists all CLI flags and defaults.
+- **References**: `skills/open-safeline/references/install.md`, `security.md`, `challenge.md`.
+- **Project memory**: `CLAUDE.md` (Claude Code) and `AGENTS.md` (short contract) point agents to the same rules.
+- **On-demand trigger**: the skill is invoked only after a SafeLine challenge or encrypted HTML is actually hit — HTTP `468`, `SafeLineChallenge(...)`, or SafeLine AES-GCM markers (`raw_key`/`encrypted`/`iv`) — not for normal sites/APIs or non-SafeLine protection such as Cloudflare; see `skills/open-safeline/SKILL.md`.
 
 ## Output
 
@@ -113,8 +127,12 @@ open-safeline/
 ├── lib/
 │   ├── safeline.mjs      detection, WASM verify, cookie jar and decryption
 │   └── request.mjs       URL and raw HTTP parsing
+├── skills/open-safeline/  agent entry skill + references (install/security/challenge)
+├── scripts/                 install-agent-skill.sh (CLI shim + skill symlinks)
 ├── examples/
 ├── test/
+├── CLAUDE.md / AGENTS.md
+├── SKILL-GUIDE.md
 └── SECURITY.md
 ```
 
@@ -137,7 +155,7 @@ Read [SECURITY.md](./SECURITY.md) before using the project with real systems.
 ```bash
 npm test
 node --check open-safeline.mjs
-./bin/open-safeline version
+./bin/open-safeline --version
 ```
 
 <div align="center">
@@ -145,3 +163,9 @@ node --check open-safeline.mjs
 **A small, focused channel for SafeLine-aware automation.**
 
 </div>
+
+## License
+
+[MIT](LICENSE) © 2026 Miles Li (Ic3Ma0). Not affiliated with or endorsed by SafeLine or its vendor; the name refers only to the challenge format this tool interacts with.
+
+Contributions are welcome under [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

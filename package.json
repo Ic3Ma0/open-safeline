@@ -1,7 +1,7 @@
 {
   "name": "open-safeline",
-  "version": "0.2.0",
-  "description": "Open SafeLine — standalone SafeLine challenge and encrypted HTML fetch CLI",
+  "version": "0.3.0",
+  "description": "open-safeline — standalone SafeLine challenge and encrypted HTML fetch CLI",
   "type": "module",
   "bin": {
     "open-safeline": "./bin/open-safeline"
