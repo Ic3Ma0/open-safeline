@@ -2,28 +2,20 @@
 
 [English](README.md) · **简体中文**　 · 　Node.js ≥ 22　 · 　[MIT](LICENSE)　 · 　[安全政策](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
 
-**open-safeline** — 在授权测试中，这款 Node.js 命令行工具帮助区分雷池 SafeLine WAF 的验证页和应用返回的内容。
+**open-safeline** — 零依赖 Node.js 命令行工具：**不需要浏览器**就能通过 **SafeLine（雷池）WAF 挑战**——识别 HTTP `468` 和 `SafeLineChallenge(...)` 响应，执行 `calc.wasm`，拿到验证 JWT Cookie，重发业务请求，并解密 SafeLine AES-GCM 动态加密 HTML，全程纯 HTTP、一条命令搞定。
 
-## 如何理解结果
+## 核心优势
 
-同一个网址可能返回不同的 HTML。排查异常时，首先要弄清**这份响应来自防护层，还是应用本身**。
+- 🪶 **完全不需要浏览器，内存远低于 500 MB** — 纯 Node.js HTTP + 本地 WebAssembly 模块，无需 Chrome、Selenium，连 headless-shell 都不用启动；内存只有几十 MB 级别，而常见浏览器类抓取 / WAF 工具通常要 1–1.5 GB。
+- ⚡ **两层 SafeLine 挑战全覆盖** — 页面级挑战（`468`、`SafeLineChallenge(...)`）与请求级校验，并支持识别和解密 AES-GCM 动态加密 HTML 页面。
+- 📦 **零 npm 依赖** — 只需要 Node.js ≥ 22。
+- 🧠 **Agent 原生** — 每次调用输出单个 JSON，带稳定的 `result`、退出码和 `next_steps`；自带按需触发的 agent skill。
+- 🌐 **真实 HTTP** — 任意方法、Header 和 Body，重放 Burp / curl 原始请求，Cookie jar，凭据文件 `0600`。
+- 🛡️ **失败即拒绝的 scope 策略** — `.open-safeline/scope.txt` 之外的目标默认直接拒绝；默认开启 TLS 校验。
 
-分析范围限于 HTTP 响应。结果无法反映浏览器最终渲染的页面，也不能证明应用的完整业务流程正常。
+## 它能做什么
 
-> [!IMPORTANT]
-> **仅限授权测试**<br>
-> 工具会发送真实请求。请严格遵守授权范围，公开报告中不要附带原始请求、会话令牌或非公开页面内容。
-
-<details>
-<summary>免责声明</summary>
-
-> **免责声明**：本工具仅用于对您拥有或已获得明确授权的系统进行安全测试与研究。使用方式由使用者自行负责；作者不对滥用行为或由此造成的任何损失承担责任。
-
-</details>
-
-## 功能
-
-open-safeline 是一个专注于 SafeLine（雷池）的轻量 CLI，不启动浏览器。
+SafeLine 对受保护请求返回 HTTP `468` 挑战页或 AES-GCM 加密 HTML。open-safeline 用纯 HTTP 完成全部流程：
 
 - 识别 HTTP `468` 和 `SafeLineChallenge(...)`
 - 从内联或同源脚本读取挑战配置
@@ -141,7 +133,7 @@ open-safeline/
 
 ## 为什么不需要浏览器
 
-SafeLine 支持的计算挑战可以通过 HTTP 请求和本地 WebAssembly 完成。去掉 Chrome 和 Selenium 后，项目更适合运行在 CI、服务器和 Agent 沙箱中。
+SafeLine 支持的计算挑战可以完全通过 HTTP 请求和本地 WebAssembly 模块完成。去掉 Chrome 和 Selenium 意味着无需下载浏览器、无需启动进程、无需显示服务器、也没有 1 GB 级的浏览器内存开销——只需要 Node.js。这让 open-safeline 非常适合 CI、服务器、容器和 Agent 沙箱。
 
 ## 安全边界
 
@@ -166,6 +158,10 @@ node --check open-safeline.mjs
 **面向 SafeLine 自动化的轻量专用通道。**
 
 </div>
+
+## 免责声明
+
+本工具仅用于对您拥有或已获得明确授权的系统进行安全测试与研究。使用方式由使用者自行负责；作者不对滥用行为或由此造成的任何损失承担责任。请在授权范围内使用，不要公开原始请求、会话令牌或非公开页面内容。
 
 ## 许可证
 

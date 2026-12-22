@@ -2,28 +2,20 @@
 
 **English** · [简体中文](README.zh-CN.md)　 · 　Node.js ≥ 22　 · 　[MIT](LICENSE)　 · 　[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-**open-safeline** — A Node.js CLI for examining HTTP responses from applications behind SafeLine WAF during authorized testing.
+**open-safeline** — A zero-dependency Node.js CLI that passes **SafeLine (雷池) WAF challenges without a browser**: it detects HTTP `468` and `SafeLineChallenge(...)` responses, evaluates `calc.wasm`, obtains the verification JWT cookie, repeats the request, and decrypts SafeLine AES-GCM encrypted HTML — all in one HTTP-only command.
 
-## Interpreting results
+## Highlights
 
-When a test returns unexpected HTML, the first question is **which layer produced it**. This project distinguishes SafeLine challenge responses from application content.
-
-The analysis covers HTTP traffic. It does not reproduce a browser’s rendering or prove that the application works end to end.
-
-> [!IMPORTANT]
-> **Authorized testing only**<br>
-> This tool sends live requests. Keep testing within the approved scope and exclude raw requests, session tokens and private page content from public reports.
-
-<details>
-<summary>Disclaimer</summary>
-
-> **Disclaimer**: This tool is intended for authorized security testing and research on systems you own or have explicit permission to test. You are solely responsible for how you use it; the authors accept no liability for misuse or damages.
-
-</details>
+- 🪶 **No browser at all — far below 500 MB** — pure Node.js HTTP plus a local WebAssembly module: no Chrome, no Selenium, no headless-shell to launch. Memory is tens of MB, versus the 1–1.5 GB typical for browser-based scraping / WAF tooling.
+- ⚡ **Handles both SafeLine layers** — page-level challenge (`468`, `SafeLineChallenge(...)`) and request-level verification, plus detection and decryption of dynamically AES-GCM encrypted HTML pages.
+- 📦 **Zero npm dependencies** — Node.js ≥ 22 only.
+- 🧠 **Agent-native** — one JSON object per call with a stable `result`, exit codes and `next_steps`; includes an agent skill with on-demand trigger rules.
+- 🌐 **Real HTTP** — arbitrary methods, headers and bodies, raw request replay from Burp / curl, a cookie jar, and `0600` credential files.
+- 🛡️ **Fail-closed scope** — targets outside `.open-safeline/scope.txt` are refused by default; TLS verification is on by default.
 
 ## What it does
 
-open-safeline is a focused, browser-free command-line tool for SafeLine (雷池) challenge responses.
+SafeLine answers protected requests with an HTTP `468` challenge page or AES-GCM encrypted HTML. open-safeline completes the whole flow over plain HTTP:
 
 - Detects HTTP `468` and `SafeLineChallenge(...)` pages
 - Reads challenge configuration from inline or same-origin scripts
@@ -141,7 +133,7 @@ open-safeline/
 
 ## Why no browser?
 
-SafeLine's supported calculation challenge can be processed with HTTP requests and a local WebAssembly module. Avoiding Chrome and Selenium makes the tool easier to run in CI, servers and agent sandboxes.
+SafeLine's supported calculation challenge can be processed entirely with HTTP requests and a local WebAssembly module. Dropping Chrome and Selenium means nothing to download, nothing to boot, no display server, no 1 GB-class browser process — just Node.js. That makes open-safeline ideal for CI, servers, containers and agent sandboxes.
 
 ## Security model
 
@@ -166,6 +158,10 @@ node --check open-safeline.mjs
 **A small, focused channel for SafeLine-aware automation.**
 
 </div>
+
+## Disclaimer
+
+This tool is intended for authorized security testing and research on systems you own or have explicit permission to test. You are solely responsible for how you use it; the authors accept no liability for misuse or damages. Keep testing within the approved scope and never publish raw requests, session tokens or private page content.
 
 ## License
 
