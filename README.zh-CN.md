@@ -1,24 +1,25 @@
-<div align="center">
+# ![open-safeline](./assets/overview.svg)
 
-<img src="./assets/banner.svg" width="100%" alt="open-safeline 项目横幅">
+[English](README.md) · **简体中文**　 · 　Node.js ≥ 22　 · 　[MIT](LICENSE)　 · 　[安全政策](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
 
-<h1>open-safeline</h1>
+**open-safeline** — 在授权测试中，这款 Node.js 命令行工具帮助区分雷池 SafeLine WAF 的验证页和应用返回的内容。
 
-**无需浏览器，处理 SafeLine 挑战。**
+## 如何理解结果
 
-[English](README.md) · **简体中文**
+同一个网址可能返回不同的 HTML。排查异常时，首先要弄清**这份响应来自防护层，还是应用本身**。
 
-![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)
-![依赖](https://img.shields.io/badge/dependencies-0-brightgreen)
-![测试](https://img.shields.io/badge/tests-9%20passing-brightgreen)
-![浏览器](https://img.shields.io/badge/browser-not%20required-2dd4bf)
-![范围](https://img.shields.io/badge/scope-fail--closed-blue)
+分析范围限于 HTTP 响应。结果无法反映浏览器最终渲染的页面，也不能证明应用的完整业务流程正常。
 
-</div>
+> [!IMPORTANT]
+> **仅限授权测试**<br>
+> 工具会发送真实请求。请严格遵守授权范围，公开报告中不要附带原始请求、会话令牌或非公开页面内容。
 
-> **只访问已授权目标。** open-safeline 会发送真实网络请求并处理挑战，请仅用于已获授权的目标。
+<details>
+<summary>免责声明</summary>
 
 > **免责声明**：本工具仅用于对您拥有或已获得明确授权的系统进行安全测试与研究。使用方式由使用者自行负责；作者不对滥用行为或由此造成的任何损失承担责任。
+
+</details>
 
 ## 功能
 

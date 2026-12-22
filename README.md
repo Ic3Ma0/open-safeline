@@ -1,24 +1,25 @@
-<div align="center">
+# ![open-safeline](./assets/overview.svg)
 
-<img src="./assets/banner.svg" width="100%" alt="open-safeline banner">
+**English** · [简体中文](README.zh-CN.md)　 · 　Node.js ≥ 22　 · 　[MIT](LICENSE)　 · 　[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-<h1>open-safeline</h1>
+**open-safeline** — A Node.js CLI for examining HTTP responses from applications behind SafeLine WAF during authorized testing.
 
-**SafeLine challenges, without the browser.**
+## Interpreting results
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+When a test returns unexpected HTML, the first question is **which layer produced it**. This project distinguishes SafeLine challenge responses from application content.
 
-![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-9%20passing-brightgreen)
-![Browser](https://img.shields.io/badge/browser-not%20required-2dd4bf)
-![Scope](https://img.shields.io/badge/scope-fail--closed-blue)
+The analysis covers HTTP traffic. It does not reproduce a browser’s rendering or prove that the application works end to end.
 
-</div>
+> [!IMPORTANT]
+> **Authorized testing only**<br>
+> This tool sends live requests. Keep testing within the approved scope and exclude raw requests, session tokens and private page content from public reports.
 
-> **Authorized targets only.** open-safeline performs live HTTP and challenge processing; use it only against systems you are authorized to test.
+<details>
+<summary>Disclaimer</summary>
 
 > **Disclaimer**: This tool is intended for authorized security testing and research on systems you own or have explicit permission to test. You are solely responsible for how you use it; the authors accept no liability for misuse or damages.
+
+</details>
 
 ## What it does
 
