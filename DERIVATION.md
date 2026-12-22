@@ -4,4 +4,4 @@ open-safeline was independently extracted from an earlier internal challenge-too
 
 The repository contains only the browser-free SafeLine channel and the HTTP parsing utilities it needs. Cloudflare browser control, WAF payload knowledge bases, mutation engines, differential experiments, runtime credentials, evidence, and browser profiles are excluded.
 
-The CLI uses a fail-closed scope policy. Before distributing the project, review repository visibility, licensing, and the safety boundary around reusable challenge tooling.
+The CLI uses a fail-closed scope policy. Use it only against targets you are authorized to test; see [SECURITY.md](SECURITY.md) for the safety boundary.

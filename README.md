@@ -16,7 +16,7 @@
 
 </div>
 
-> **Authorized targets only.** open-safeline performs live HTTP and challenge processing. Keep the repository private unless the distribution and legal boundaries have been reviewed.
+> **Authorized targets only.** open-safeline performs live HTTP and challenge processing; use it only against systems you are authorized to test.
 
 > **Disclaimer**: This tool is intended for authorized security testing and research on systems you own or have explicit permission to test. You are solely responsible for how you use it; the authors accept no liability for misuse or damages.
 
